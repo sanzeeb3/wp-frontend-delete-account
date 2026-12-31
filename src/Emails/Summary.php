@@ -158,13 +158,14 @@ class Summary {
 	 */
 	private function did_you_know() {
 
-		$did_you_know = wp_remote_post( 'https://sanjeebaryal.com.np/did-you-know.json' );
+		$did_you_know          = wp_remote_post( 'https://sanjeebaryal.com.np/did-you-know.json' );
+		$did_you_know_in_array = array();
 
-		if ( ! empty( $did_you_know['body'] ) ) {
-			$did_you_know_in_array = json_decode( $did_you_know['body'], true );
+		if ( ! is_wp_error( $did_you_know ) && 200 === wp_remote_retrieve_response_code( $did_you_know ) ) {
+			$did_you_know_in_array = json_decode( wp_remote_retrieve_body( $did_you_know ), true );
 		}
 
-		if ( is_wp_error( $did_you_know ) || ! is_array( $did_you_know_in_array ) ) {
+		if ( ! is_array( $did_you_know_in_array ) || empty( $did_you_know_in_array ) ) {
 			return array(
 				'link' => '',
 				'text' => esc_html__( 'win!', 'wp-frontend-delete-account' ),
@@ -191,7 +192,8 @@ class Summary {
 	 */
 	public function get_deleted_users_count() {
 
-		$options   = get_option( 'wpfda_deleted_users_date' );
+		$options   = get_option( 'wpfda_deleted_users_date', array() );
+		$options   = is_array( $options ) ? $options : array();
 		$one_week  = strtotime( ' -1 week' );
 		$two_weeks = strtotime( ' -2 week' );
 

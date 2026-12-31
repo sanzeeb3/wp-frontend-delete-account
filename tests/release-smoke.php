@@ -117,4 +117,25 @@ $woocommerce->init();
 $woocommerce->register_endpoint();
 $woocommerce->maybe_refresh_rewrites();
 expect( 'new-endpoint' === $GLOBALS['registered_endpoint'] && array( false, false ) === $GLOBALS['rewrite_flushes'], 'Endpoint changes must refresh rewrite rules' );
+// Weekly summary: an empty deletion history and unavailable optional footer data must not fail.
+class SmokeHttpError {}
+function is_wp_error( $response ) { return $response instanceof SmokeHttpError; }
+function wp_remote_post( $url ) { return $GLOBALS['summary_http']; }
+function wp_remote_retrieve_response_code( $response ) { return $response['response']['code']; }
+function wp_remote_retrieve_body( $response ) { return $response['body']; }
+function wp_kses( $html, $allowed ) { return $html; }
+function get_bloginfo( $key ) { return 'url' === $key ? 'https://example.invalid' : 'Example'; }
+require dirname( __DIR__ ) . '/src/Emails/Summary.php';
+$summary = new \WPFrontendDeleteAccount\Emails\Summary();
+delete_option( 'wpfda_deleted_users_date' );
+expect( array( 'this' => 0, 'previous' => 0, 'total' => 0 ) === $summary->get_deleted_users_count(), 'Missing deletion history must count as zero' );
+$options['wpfda_deleted_users_date'] = 'invalid';
+expect( 0 === $summary->get_deleted_users_count()['total'], 'Non-array history must count as zero' );
+$options['wpfda_deleted_users_date'] = array( time() - 3600, time() - 8 * 86400 );
+expect( array( 'this' => 1, 'previous' => 1, 'total' => 2 ) === $summary->get_deleted_users_count(), 'Valid deletion history counts must be unchanged' );
+foreach ( array( new SmokeHttpError(), array( 'response' => array( 'code' => 503 ), 'body' => '{"https://example.invalid":"unavailable"}' ), array( 'response' => array( 'code' => 200 ), 'body' => '' ), array( 'response' => array( 'code' => 200 ), 'body' => '[]' ), array( 'response' => array( 'code' => 200 ), 'body' => 'invalid JSON' ) ) as $summary_http ) {
+	expect( false !== strpos( $summary->get_woocommerce_email_footer_text( '' ), 'win!' ), 'Unavailable, invalid, or empty optional footer must use the fallback' );
+}
+$summary_http = array( 'response' => array( 'code' => 200 ), 'body' => '{"https://example.invalid":"Example tip"}' );
+expect( false !== strpos( $summary->get_woocommerce_email_footer_text( '' ), 'Example tip' ), 'Successful optional footer must preserve the tip' );
 echo "Release smoke tests passed.\n";
