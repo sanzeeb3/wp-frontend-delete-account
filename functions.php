@@ -9,6 +9,8 @@
  * @since 1.3.0 Move from includes/ dir to root dir.
  */
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Delete Account content.
  *
@@ -88,7 +90,7 @@ function wpfda_backend_sidebar() {
 
 			<p><a href="<?php echo esc_url( wfda_fs()->get_account_url() ); ?>"><strong><?php esc_html_e( 'Account',  'wp-frontend-delete-account' );?></strong></a> - <?php esc_html_e( 'your account information.', 'wp-frontend-delete-account' ); ?></p>
 			<p><a href="https://miniplugins.com/how-to-allow-users-to-delete-their-account-from-frontend/" target="_blank"><strong><?php esc_html_e( 'Documentation',  'wp-frontend-delete-account' );?></strong></a> - <?php esc_html_e( 'docs & articles.', 'wp-frontend-delete-account' ); ?></p>
-			<p><a href="<?php echo admin_url( 'options-general.php?page=wp-frontend-delete-account-contact' ); ?>"><strong><?php esc_html_e( 'Support',  'wp-frontend-delete-account' );?></strong></a> - <?php esc_html_e( 'need help or have questions?', 'wp-frontend-delete-account' ); ?></p>
+			<p><a href="<?php echo esc_url( admin_url( 'options-general.php?page=wp-frontend-delete-account-contact' ) ); ?>"><strong><?php esc_html_e( 'Support',  'wp-frontend-delete-account' );?></strong></a> - <?php esc_html_e( 'need help or have questions?', 'wp-frontend-delete-account' ); ?></p>
 			<?php if ( ! wfda_fs()->can_use_premium_code() ) : ?><p><a href="<?php echo esc_url( wfda_fs()->get_upgrade_url() ); ?>"><strong><?php esc_html_e( 'Upgrade', 'wp-frontend-delete-account' ); ?></strong></a></p><?php endif; ?>
 
 		</div><br/>

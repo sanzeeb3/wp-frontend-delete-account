@@ -9,6 +9,8 @@
  * Author URI: https://miniplugins.com
  * Text Domain: wp-frontend-delete-account
  * Domain Path: /languages/
+ * License: GPL-3.0-or-later
+ * License URI: http://www.gnu.org/licenses/gpl-3.0.html
  * @fs_premium_only /src/Pro/
  *
  * @package    WP Frontend Delete Account

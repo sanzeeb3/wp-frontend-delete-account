@@ -163,7 +163,7 @@ class Backend {
 			<div id="wp-frontend-delete-account-settings-page">
 			</div>
 
-			<?php echo \wpfda_backend_sidebar(); ?>
+			<?php echo wp_kses_post( \wpfda_backend_sidebar() ); ?>
 		</div>
 		<?php
 	}
